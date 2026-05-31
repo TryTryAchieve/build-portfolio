@@ -19,6 +19,22 @@ export default function SettingsForm({ slug, status }: SettingsFormProps) {
   const [loading, setLoading] = useState(false);
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000";
+  const supportsSubdomains = !rootDomain.includes(".vercel.app") && rootDomain !== "localhost:3000";
+  const protocol = rootDomain.includes("localhost") ? "http" : "https";
+
+  function getPortfolioUrl(slugValue: string) {
+    if (supportsSubdomains) {
+      return `${protocol}://${slugValue}.${rootDomain}`;
+    }
+    return `${protocol}://${rootDomain}/portfolio/${slugValue}`;
+  }
+
+  function getPortfolioDisplay(slugValue: string) {
+    if (supportsSubdomains) {
+      return `${slugValue}.${rootDomain}`;
+    }
+    return `${rootDomain}/portfolio/${slugValue}`;
+  }
 
   async function handleSlugSave() {
     setLoading(true);
@@ -61,7 +77,7 @@ export default function SettingsForm({ slug, status }: SettingsFormProps) {
             <p className="text-xs text-outline font-mono mt-2">
               Your portfolio will be at:{" "}
               <span className="text-primary">
-                {currentSlug || "your-slug"}.{rootDomain}
+                {getPortfolioDisplay(currentSlug || "your-slug")}
               </span>
             </p>
           </div>
@@ -97,12 +113,12 @@ export default function SettingsForm({ slug, status }: SettingsFormProps) {
             <p className="text-sm text-success font-mono">
               Live at:{" "}
               <a
-                href={`http://${currentSlug}.${rootDomain}`}
+                href={getPortfolioUrl(currentSlug)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline"
               >
-                {currentSlug}.{rootDomain}
+                {getPortfolioDisplay(currentSlug)}
               </a>
             </p>
           </div>

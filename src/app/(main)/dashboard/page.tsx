@@ -23,7 +23,19 @@ export default async function DashboardPage() {
     ]);
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000";
-  const portfolioUrl = user?.slug ? `${user.slug}.${rootDomain}` : null;
+  const supportsSubdomains = !rootDomain.includes(".vercel.app") && rootDomain !== "localhost:3000";
+  const protocol = rootDomain.includes("localhost") ? "http" : "https";
+
+  const portfolioDisplay = user?.slug
+    ? supportsSubdomains
+      ? `${user.slug}.${rootDomain}`
+      : `${rootDomain}/portfolio/${user.slug}`
+    : null;
+  const portfolioHref = user?.slug
+    ? supportsSubdomains
+      ? `${protocol}://${user.slug}.${rootDomain}`
+      : `${protocol}://${rootDomain}/portfolio/${user.slug}`
+    : null;
 
   const sections = [
     {
@@ -84,14 +96,14 @@ export default async function DashboardPage() {
               </h2>
               <StatusBadge status={user?.portfolioStatus ?? "DRAFT"} />
             </div>
-            {portfolioUrl && user?.portfolioStatus === "LIVE" ? (
+            {portfolioHref && user?.portfolioStatus === "LIVE" ? (
               <a
-                href={`http://${portfolioUrl}`}
+                href={portfolioHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm font-mono text-primary/60 hover:text-primary transition-colors underline"
               >
-                {portfolioUrl}
+                {portfolioDisplay}
               </a>
             ) : (
               <p className="text-sm text-on-surface-variant">
