@@ -2,14 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") ?? "";
   const pathname = request.nextUrl.pathname;
 
-  // Extract subdomain: for "sushant.buildportfolio.com" -> "sushant"
-  // For localhost: "sushant.localhost:3000" -> "sushant"
-  const rootParts = ROOT_DOMAIN.replace(/:\d+$/, "").split(".");
-  const hostParts = hostname.replace(/:\d+$/, "").split(".");
+  const rootDomainWithoutPort = ROOT_DOMAIN.replace(/:\d+$/, "");
+  const hostnameWithoutPort = hostname.replace(/:\d+$/, "");
+
+  if (hostnameWithoutPort === rootDomainWithoutPort || hostnameWithoutPort === `www.${rootDomainWithoutPort}`) {
+    return NextResponse.next();
+  }
+
+  const rootParts = rootDomainWithoutPort.split(".");
+  const hostParts = hostnameWithoutPort.split(".");
 
   const isSubdomain = hostParts.length > rootParts.length;
   const subdomain = isSubdomain ? hostParts[0] : null;
